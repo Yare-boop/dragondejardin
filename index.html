@@ -397,7 +397,7 @@ select:focus{border-color:var(--gold)}
     <div class="ev-form">
       <div class="ev-field"><label>Cliente</label><input type="text" id="cot-cliente" placeholder="Nombre del cliente"></div>
       <div class="ev-field"><label>Tipo de proyecto</label>
-        <select id="cot-tipo"><option>Tatuaje personalizado</option><option>Día de flash</option><option>Ilustración personal</option><option>Ilustración comercial</option><option>Arte para merch</option><option>Otro</option></select>
+        <select id="cot-tipo"><option>Tatuaje personalizado</option><option>Día de flash</option><option>Ilustración personal</option><option>Ilustración</option><option>Tatuaje</option><option>Otro</option></select>
       </div>
       <div class="ev-field"><label>Fecha de entrega</label><input type="text" id="cot-fecha" placeholder="ej. 20 de julio 2025"></div>
       <div class="ev-field"><label>Notas para el cliente</label><textarea id="cot-notas" placeholder="Condiciones especiales, referencias, etc."></textarea></div>
@@ -806,7 +806,7 @@ function openReceiptIl(){
 
 // ═══ COTIZADOR ═══
 let cotRows=0;
-const SERVICIOS_COT=['Tatuaje personalizado','Flash micro','Flash pequeño','Flash mediano','Flash grande','Sketch / boceto','Lineart','Ilustración color','Full render','Print A4','Licencia comercial','Rush fee (+30%)','Revisión extra','Otro'];
+const SERVICIOS_COT=['Tatuaje personalizado','Flash micro','Flash pequeño','Flash mediano','Flash grande','Sketch / boceto','Lineart','Ilustración color','Full render','Print A4','Licencia comercial','Rush fee (+30%)','Revisión extra','Regalo','Otro'];
 const PRECIOS_COT=[1400,600,900,1400,2200,400,700,1200,2000,250,600,0,200,0];
 
 function addCotRow(){
