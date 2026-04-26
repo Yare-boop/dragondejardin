@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora — dragondejardin.tattoo</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --black:#0D0D0D;--charcoal:#1A1A1A;--carbon:#242424;
+  --bone:#F5F0E8;--parchment:#EDE6D8;
+  --red:#C0392B;--red2:#A93226;
+  --gold:#C9A84C;
+  --green-dark:#1A3A1F;--green-border:#2A5A32;--green-text:#6ABF87;
+  --border:#2E2E2E;--border-light:#3D3D3D;
+  --muted:#888;--muted2:#AAA;
+}
+body{font-family:'Syne',sans-serif;background:var(--black);color:var(--bone);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");opacity:.5}
+header{background:var(--charcoal);border-bottom:1px solid var(--border-light);padding:2.5rem 2rem 2rem;position:relative;overflow:hidden}
+header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--red),var(--gold),transparent)}
+.hdr{max-width:960px;margin:0 auto;display:flex;justify-content:space-between;align-items:flex-end}
+.hdr-tag{display:inline-block;font-size:9px;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold);padding:3px 10px;border-radius:1px;margin-bottom:.85rem;font-weight:500}
+header h1{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,4.5vw,2.8rem);font-weight:400;color:var(--bone);line-height:1.1}
+header h1 em{font-style:italic;color:var(--gold)}
+header p{font-size:11px;color:var(--muted);margin-top:.5rem;letter-spacing:.05em}
+.hdr-deco{font-size:4rem;opacity:.07;line-height:1;user-select:none}
+nav{background:var(--charcoal);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+.nav-inner{max-width:960px;margin:0 auto;display:flex;overflow-x:auto}
+.nav-btn{flex:none;padding:.85rem 1.2rem;border:none;background:transparent;cursor:pointer;font-family:'Syne',sans-serif;font-size:11px;font-weight:500;color:var(--muted);border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap;display:flex;align-items:center;gap:6px;letter-spacing:.06em;text-transform:uppercase}
+.nav-btn.active{color:var(--gold);border-bottom-color:var(--gold)}
+.nav-btn:hover:not(.active){color:var(--bone);background:var(--carbon)}
+main{max-width:960px;margin:0 auto;padding:2rem 1.25rem 5rem}
+.panel{display:none}.panel.active{display:block}
+.slbl{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:600;margin:1.5rem 0 .75rem;display:flex;align-items:center;gap:10px}
+.slbl::after{content:'';flex:1;height:1px;background:var(--border-light)}
+.card{background:var(--charcoal);border:1px solid var(--border-light);border-radius:4px;padding:1.4rem 1.6rem;margin-bottom:1rem;position:relative}
+.card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--red);border-radius:4px 0 0 4px}
+.card-title{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:400;margin-bottom:1rem;display:flex;align-items:center;gap:10px;color:var(--bone)}
+.card-sub{font-size:11px;color:var(--muted);margin-top:-.7rem;margin-bottom:1rem;letter-spacing:.04em}
+.frow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--carbon)}
+.frow:last-of-type{border-bottom:none}
+.flbl{font-size:13px;color:var(--parchment)}
+.flbl small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.fwrap{display:flex;align-items:center;gap:6px}
+.fwrap span{font-size:11px;color:var(--muted);white-space:nowrap}
+input[type=number]{width:90px;padding:7px 10px;border:1px solid var(--border-light);border-radius:2px;background:var(--carbon);color:var(--bone);font-family:'Syne',sans-serif;font-size:13px;text-align:right;outline:none;transition:border-color .15s}
+input[type=number]:focus{border-color:var(--gold)}
+input[type=text],input[type=date]{width:100%;padding:8px 10px;border:1px solid var(--border-light);border-radius:2px;background:var(--carbon);color:var(--bone);font-family:'Syne',sans-serif;font-size:13px;outline:none}
+input[type=text]:focus,input[type=date]:focus{border-color:var(--gold)}
+textarea{width:100%;padding:8px 10px;border:1px solid var(--border-light);border-radius:2px;background:var(--carbon);color:var(--bone);font-family:'Syne',sans-serif;font-size:13px;outline:none;resize:vertical;min-height:60px}
+textarea:focus{border-color:var(--gold)}
+select{padding:7px 10px;border:1px solid var(--border-light);border-radius:2px;background:var(--carbon);color:var(--bone);font-family:'Syne',sans-serif;font-size:13px;outline:none}
+select:focus{border-color:var(--gold)}
+/* Result cards */
+.rgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:1.25rem 0}
+.rcard{border-radius:3px;padding:14px 16px}
+.rcard.costo{background:var(--carbon);border:1px solid var(--border-light)}
+.rcard.gan{background:#0D1F12;border:1px solid #2A4A32}
+.rcard.pventa{background:linear-gradient(135deg,var(--red2),#8C1A0A);border:1px solid var(--red)}
+.rcard.ahorro{background:#0D1520;border:1px solid #1E3A5F}
+.rcard.insumos-fondo{background:#1A0D1A;border:1px solid #4A2A4A}
+.rlbl{font-size:9px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;margin-bottom:4px}
+.rcard.costo .rlbl{color:var(--muted2)}.rcard.gan .rlbl{color:#6ABF87}.rcard.pventa .rlbl{color:rgba(255,255,255,.6)}
+.rcard.ahorro .rlbl{color:#6A9FBF}.rcard.insumos-fondo .rlbl{color:#BF80BF}
+.rval{font-family:'Playfair Display',serif;font-size:1.9rem;font-weight:700;line-height:1}
+.rcard.costo .rval{color:var(--parchment)}.rcard.gan .rval{color:#6ABF87}.rcard.pventa .rval{color:#fff}
+.rcard.ahorro .rval{color:#8BC4E8}.rcard.insumos-fondo .rval{color:#D4A0D4}
+.rsub{font-size:11px;margin-top:3px}
+.rcard.costo .rsub{color:var(--muted)}.rcard.gan .rsub{color:#4A9960}.rcard.pventa .rsub{color:rgba(255,255,255,.55)}
+.rcard.ahorro .rsub{color:#5580A0}.rcard.insumos-fondo .rsub{color:#8A508A}
+.rgrid4{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:.25rem 0 1.25rem}
+.bk{border:1px solid var(--border-light);border-radius:3px;overflow:hidden;margin-top:.5rem}
+.brow{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;font-size:12px;border-bottom:1px solid var(--carbon)}
+.brow:last-child{border-bottom:none}
+.brow .bl{color:var(--muted)}.brow .bv{font-weight:500;color:var(--parchment)}
+.brow.btot{background:var(--carbon);font-weight:500;font-size:13px}
+.brow.btot .bl,.brow.btot .bv{color:var(--bone)}
+.brow.bfinal{background:var(--red2)}
+.brow.bfinal .bl{color:rgba(255,255,255,.7)}
+.brow.bfinal .bv{color:#fff;font-size:15px;font-family:'Playfair Display',serif}
+.tip{border-left:3px solid var(--gold);background:#1A1600;padding:10px 14px;margin-top:1rem;font-size:12px;color:var(--muted2);line-height:1.6}
+.tip strong{color:var(--gold)}
+/* Style / size grids */
+.style-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:.5rem 0}
+.sz-btn{padding:10px 6px;border:1px solid var(--border-light);border-radius:2px;background:var(--carbon);color:var(--muted2);font-family:'Syne',sans-serif;font-size:11px;cursor:pointer;text-align:center;transition:all .15s;line-height:1.4}
+.sz-btn small{display:block;font-size:10px;color:var(--muted);margin-top:3px}
+.sz-btn.active{border-color:var(--gold);color:var(--gold);background:#1A1400}
+.sz-btn:hover:not(.active){border-color:var(--muted);color:var(--bone)}
+.comp-btns{display:flex;gap:6px}
+.comp-btn{flex:1;padding:8px 6px;border:1px solid var(--border-light);border-radius:2px;background:var(--carbon);color:var(--muted2);font-family:'Syne',sans-serif;font-size:11px;cursor:pointer;text-align:center;transition:all .15s;line-height:1.3}
+.comp-btn small{display:block;font-size:10px;color:var(--muted);margin-top:2px}
+.comp-btn.active{border-color:var(--red);color:var(--red);background:#1A0D0D}
+/* Cotizador */
+.ev-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1rem}
+.ev-field{display:flex;flex-direction:column;gap:5px}
+.ev-field label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+.ev-table{width:100%;border-collapse:collapse;font-size:13px}
+.ev-table th{font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);padding:7px 8px;border-bottom:1px solid var(--border-light);font-weight:600;text-align:left}
+.ev-table td{padding:7px 8px;border-bottom:1px solid var(--carbon);vertical-align:middle;color:var(--parchment)}
+.ev-table input[type=number]{width:72px}
+.ev-table select{width:100%}
+.ev-totals{background:var(--carbon);border-radius:3px;border:1px solid var(--border-light);padding:1.1rem 1.3rem;margin-top:1rem}
+.ev-tot-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:13px;border-bottom:1px solid var(--border-light)}
+.ev-tot-row:last-child{border-bottom:none;padding-top:12px;margin-top:4px}
+.ev-tot-row .lbl{color:var(--muted)}.ev-tot-row .val{font-weight:500;color:var(--bone)}
+.ev-tot-row.final .lbl{font-size:14px;font-weight:500;color:var(--parchment)}
+.ev-tot-row.final .val{font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;color:var(--gold)}
+/* Guía tarifas */
+.desc-guide{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:.8rem}
+.dg-card{background:var(--carbon);border:1px solid var(--border-light);border-radius:3px;padding:12px;text-align:center}
+.dg-range{font-size:11px;color:var(--muted);margin-bottom:4px}
+.dg-pct{font-size:1.3rem;font-weight:600;color:var(--gold)}
+.dg-note{font-size:10px;color:var(--muted);margin-top:3px}
+/* Resumen */
+.sum-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:1.5rem}
+.ptbl{width:100%;border-collapse:collapse;font-size:12px;margin-top:.5rem}
+.ptbl th{text-align:left;font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--border-light);font-weight:600}
+.ptbl td{padding:10px 8px;border-bottom:1px solid var(--carbon);vertical-align:middle;color:var(--parchment)}
+.ptbl tr:last-child td{border-bottom:none}
+.ptbl tr:hover td{background:var(--carbon)}
+/* Botones */
+.btn-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:.75rem}
+.print-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;background:var(--red2);color:#fff;border:none;border-radius:2px;font-family:'Syne',sans-serif;font-size:11px;font-weight:600;cursor:pointer;letter-spacing:.08em;text-transform:uppercase;transition:background .2s}
+.print-btn:hover{background:var(--red)}
+.receipt-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;background:var(--green-dark);color:var(--green-text);border:1px solid var(--green-border);border-radius:2px;font-family:'Syne',sans-serif;font-size:11px;font-weight:600;cursor:pointer;letter-spacing:.08em;text-transform:uppercase;transition:all .2s}
+.receipt-btn:hover{background:#1F4A25;color:#7FD494}
+.btn-add{margin-top:.7rem;padding:7px 16px;border:1px solid var(--border-light);border-radius:2px;background:transparent;color:var(--muted2);font-family:'Syne',sans-serif;font-size:11px;cursor:pointer;letter-spacing:.06em;transition:all .2s}
+.btn-add:hover{background:var(--carbon);color:var(--bone)}
+.green{color:#6ABF87}.warn{color:var(--gold)}.red{color:#E57373}
+
+/* ════ OVERLAY COMPARTIDO ════ */
+#doc-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:200;overflow-y:auto;padding:2rem 1rem}
+#doc-overlay.open{display:flex;justify-content:center;align-items:flex-start}
+#doc-content{background:#fff;color:#1A1A1A;width:100%;max-width:700px;border-radius:4px;overflow:hidden;font-family:'Syne',sans-serif}
+.doc-actions{display:flex;gap:10px;margin-top:1.5rem;justify-content:center}
+.da-btn{padding:9px 20px;border-radius:2px;font-family:'Syne',sans-serif;font-size:11px;font-weight:600;cursor:pointer;letter-spacing:.08em;text-transform:uppercase;transition:all .2s}
+.da-btn.primary{background:var(--red2);color:#fff;border:none}.da-btn.primary:hover{background:var(--red)}
+.da-btn.success{background:#1A4A22;color:#7FD494;border:1px solid #2A6A32}.da-btn.success:hover{background:#1F5A28}
+.da-btn.secondary{background:transparent;color:var(--bone);border:1px solid var(--border-light)}.da-btn.secondary:hover{background:var(--carbon)}
+
+/* ════ ESTILOS DEL DOCUMENTO (cotización + recibo) ════ */
+.q-header{background:#1A1A1A;color:#F5F0E8;padding:2rem 2.5rem;display:flex;justify-content:space-between;align-items:flex-end}
+.q-brand{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:400}
+.q-brand em{font-style:italic;color:#C9A84C}
+.q-brand-sub{font-size:10px;color:#888;letter-spacing:.12em;text-transform:uppercase;margin-top:4px}
+.q-meta{text-align:right;font-size:12px;color:#AAA;line-height:1.7}
+.q-meta strong{display:block;color:#C9A84C;font-size:10px;letter-spacing:.15em;text-transform:uppercase;margin-bottom:3px}
+/* Header especial recibo — verde */
+.q-header.pagado{background:#0D2E14}
+.q-header.pagado .q-brand em{color:#6ABF87}
+.q-header.pagado .q-meta strong{color:#6ABF87}
+.pagado-badge{display:inline-flex;align-items:center;gap:8px;background:#1A4A22;border:1px solid #2A6A32;color:#7FD494;padding:6px 16px;border-radius:99px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-top:10px}
+.q-body{padding:2rem 2.5rem}
+.q-section{margin-bottom:1.75rem}
+.q-stitle{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:#A93226;font-weight:600;margin-bottom:.6rem;padding-bottom:.4rem;border-bottom:1px solid #E8E0D4}
+.q-stitle.verde{color:#2A6A32;border-bottom-color:#C0DEC0}
+.q-box{background:#F7F3EE;border:1px solid #E0D8CC;border-radius:3px;padding:1.2rem 1.5rem}
+.q-box.verde{background:#F0F7F1;border-color:#C0DEC0}
+.q-grid2{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.q-field{font-size:13px;color:#1A1A1A;padding:5px 0;border-bottom:1px solid #F0EAE0;display:flex;justify-content:space-between;align-items:center}
+.q-field:last-child{border-bottom:none}
+.q-field .ql{color:#888;font-size:11px}
+.q-field .qv{font-weight:600}
+.q-table{width:100%;border-collapse:collapse;font-size:12px}
+.q-table th{font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:#888;padding:6px 10px;border-bottom:2px solid #E0D8CC;text-align:left;font-weight:600}
+.q-table td{padding:8px 10px;border-bottom:1px solid #F0EAE0;color:#2E2E2E}
+.q-table .q-cat{background:#F7F3EE;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#888;font-weight:600;padding:5px 10px;border-bottom:1px solid #E8E0D4}
+.q-table .q-cat.verde{background:#F0F7F1;color:#3A7A42}
+.q-table .q-val{text-align:right;font-weight:600}
+.q-table tr.q-tot td{background:#1A1A1A;color:#F5F0E8;padding:10px;font-size:13px}
+.q-table tr.q-tot .q-val{color:#C9A84C;font-family:'Playfair Display',serif;font-size:1.2rem}
+.q-table tr.q-tot.verde td{background:#0D2E14}
+.q-table tr.q-tot.verde .q-val{color:#7FD494}
+.q-anticipo{background:#FEF9EE;border:1px solid #F5D67A;border-radius:3px;padding:1rem 1.5rem;margin-top:.75rem;display:flex;justify-content:space-between;align-items:center}
+.q-anticipo .ql{font-size:12px;color:#8C7000}
+.q-anticipo .qv{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:#6A5000}
+.q-anticipo.pagado-box{background:#EDF7F0;border-color:#A8D5B8}
+.q-anticipo.pagado-box .ql{color:#2A6A32}
+.q-anticipo.pagado-box .qv{color:#1A4A22}
+.q-notas{background:#F7F3EE;border:1px solid #E0D8CC;border-radius:3px;padding:1rem 1.5rem;font-size:12px;color:#555;line-height:1.7;margin-top:.75rem}
+.q-notas strong{color:#A93226;display:block;margin-bottom:.3rem;font-size:9px;letter-spacing:.12em;text-transform:uppercase}
+.q-notas.verde{background:#F0F7F1;border-color:#C0DEC0}
+.q-notas.verde strong{color:#2A6A32}
+.q-footer{background:#F0EAE0;padding:1.25rem 2.5rem;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #E0D8CC}
+.q-footer.verde{background:#E8F4EA;border-top-color:#C0DEC0}
+.q-footer-note{font-size:10px;color:#888;line-height:1.6}
+.q-footer-sign{text-align:right}
+.q-footer-sign .qs-line{width:140px;border-bottom:1px solid #A0988A;margin-bottom:4px}
+.q-footer-sign .qs-lbl{font-size:9px;color:#A0988A;text-transform:uppercase;letter-spacing:.1em}
+/* Sello PAGADO */
+.sello{display:inline-block;border:3px solid #2A8A3A;color:#2A8A3A;padding:8px 20px;border-radius:4px;font-size:1.2rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;transform:rotate(-8deg);opacity:.85;margin-top:8px}
+
+/* ════ DATOS BANCARIOS ════ */
+.bank-card{background:var(--carbon);border:1px solid var(--border-light);border-radius:4px;padding:1.4rem 1.6rem;margin-bottom:1rem;position:relative}
+.bank-card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--gold);border-radius:4px 0 0 4px}
+.bank-upload-area{border:1.5px dashed var(--border-light);border-radius:3px;padding:1.5rem;text-align:center;cursor:pointer;transition:border-color .2s;margin-top:.5rem;position:relative}
+.bank-upload-area:hover{border-color:var(--gold)}
+.bank-upload-area input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.bank-img-preview{max-width:100%;max-height:200px;object-fit:contain;border-radius:3px;display:block;margin:.75rem auto 0}
+.bank-img-wrap{position:relative;display:inline-block;width:100%}
+.bank-remove{position:absolute;top:6px;right:6px;background:var(--red2);color:#fff;border:none;border-radius:2px;padding:3px 8px;font-size:10px;cursor:pointer;font-family:"Syne",sans-serif;font-weight:600;letter-spacing:.05em}
+.bank-text-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:.75rem}
+/* PDF bancario */
+.q-bank{background:#F7F3EE;border:1px solid #E0D8CC;border-radius:3px;padding:1.2rem 1.5rem;margin-top:.75rem}
+.q-bank.verde{background:#F0F7F1;border-color:#C0DEC0}
+.q-bank-title{font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#A93226;font-weight:600;margin-bottom:.75rem}
+.q-bank-title.verde{color:#2A6A32}
+.q-bank-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.q-bank-img{max-width:100%;max-height:160px;object-fit:contain;border-radius:2px;display:block;margin-top:.75rem}
+
+@media(max-width:600px){
+  .rgrid{grid-template-columns:1fr 1fr}.rcard.pventa{grid-column:span 2}
+  .rgrid4{grid-template-columns:1fr 1fr}.ev-form{grid-template-columns:1fr}
+  .desc-guide{grid-template-columns:repeat(2,1fr)}.sum-grid{grid-template-columns:1fr}
+  .style-grid{grid-template-columns:repeat(2,1fr)}.comp-btns{flex-wrap:wrap}
+  .q-grid2{grid-template-columns:1fr}.q-header{flex-direction:column;gap:.75rem}
+  .q-footer{flex-direction:column;gap:1rem}.btn-row{flex-direction:column}
+}
+@media print{
+  body,html{background:#fff!important}
+  body>*:not(#doc-overlay){display:none!important}
+  #doc-overlay{display:flex!important;position:static!important;background:none!important;padding:0!important}
+  #doc-content{box-shadow:none!important;border-radius:0!important}
+  .doc-actions{display:none!important}
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+}
+</style>
+</head>
+<body>
+
+<!-- ════ OVERLAY ÚNICO ════ -->
+<div id="doc-overlay">
+  <div style="width:100%;max-width:700px">
+    <div id="doc-content"></div>
+    <div class="doc-actions" id="doc-actions"></div>
+  </div>
+</div>
+
+<header>
+  <div class="hdr">
+    <div>
+      <div class="hdr-tag">Calculadora · dragondejardin.tattoo</div>
+      <h1>Precio <em>Justo</em></h1>
+      <p>Blackwork · Flash · Ilustraciones — precios en MXN</p>
+    </div>
+    <div class="hdr-deco">🖋</div>
+  </div>
+</header>
+
+<nav>
+  <div class="nav-inner">
+    <button class="nav-btn active" onclick="show('tattoo',this)">🪡 Tatuaje</button>
+    <button class="nav-btn" onclick="show('flash',this)">⚡ Flash</button>
+    <button class="nav-btn" onclick="show('ilustracion',this)">🎨 Ilustración</button>
+    <button class="nav-btn" onclick="show('cotizador',this)">📋 Cotizador</button>
+    <button class="nav-btn" onclick="show('resumen',this)">📊 Resumen</button>
+  </div>
+</nav>
+
+<main>
+
+<!-- ═══ TATUAJE ═══ -->
+<div id="panel-tattoo" class="panel active">
+  <div class="card">
+    <div class="card-title">🪡 Calculadora de tatuaje — Blackwork</div>
+    <div class="card-sub">Estilo grabado: minimalista, líneas, puntillismo y combinado</div>
+
+    <div class="slbl">Estilo de blackwork</div>
+    <div style="padding-bottom:.75rem">
+      <div class="style-grid" id="style-grid" style="grid-template-columns:repeat(2,1fr)">
+        <button class="sz-btn active" onclick="setStyle('lineas',this)">Líneas<small>grabado linework</small></button>
+        <button class="sz-btn" onclick="setStyle('puntillismo',this)">Puntillismo<small>stippling / dotwork</small></button>
+        <button class="sz-btn" onclick="setStyle('combinado',this)">Combinado<small>líneas + punto</small></button>
+        <button class="sz-btn" onclick="setStyle('minimalista',this)">Minimalista<small>líneas finas, simple</small></button>
+      </div>
+    </div>
+
+    <div class="slbl">Tamaño del tatuaje</div>
+    <div style="padding-bottom:.75rem">
+      <div class="style-grid" id="size-grid">
+        <button class="sz-btn active" onclick="setSize('micro',this)">Micro<small>hasta 3 cm</small></button>
+        <button class="sz-btn" onclick="setSize('small',this)">Pequeño<small>3–8 cm</small></button>
+        <button class="sz-btn" onclick="setSize('medium',this)">Mediano<small>8–15 cm</small></button>
+        <button class="sz-btn" onclick="setSize('large',this)">Grande<small>15–25 cm</small></button>
+        <button class="sz-btn" onclick="setSize('xlarge',this)">Extra grande<small>25+ cm</small></button>
+        <button class="sz-btn" onclick="setSize('sleeve',this)">Manga / body<small>sesión completa</small></button>
+      </div>
+    </div>
+
+    <div class="slbl">Insumos por sesión</div>
+    <div class="frow"><div class="flbl">Agujas / cartuchos<small>Liner, shader — varios calibres</small></div><div class="fwrap"><input type="number" id="t-agujas" value="120" oninput="calcT()"><span>$/ses.</span></div></div>
+    <div class="frow"><div class="flbl">Tinta negra<small>Prorrateado por pieza</small></div><div class="fwrap"><input type="number" id="t-tinta" value="50" oninput="calcT()"><span>$/ses.</span></div></div>
+    <div class="frow"><div class="flbl">Insumos de higiene<small>Guantes, film, vaselina, papel</small></div><div class="fwrap"><input type="number" id="t-higiene" value="60" oninput="calcT()"><span>$/ses.</span></div></div>
+    <div class="frow"><div class="flbl">Stencil / transfer paper</div><div class="fwrap"><input type="number" id="t-stencil" value="20" oninput="calcT()"><span>$/ses.</span></div></div>
+    <div class="frow"><div class="flbl">Aftercare<small>Film, instrucciones, crema muestra</small></div><div class="fwrap"><input type="number" id="t-after" value="35" oninput="calcT()"><span>$/ses.</span></div></div>
+
+    <div class="slbl">Tu tiempo</div>
+    <div class="frow"><div class="flbl">Horas de diseño / adaptación<small>Arte previo a la sesión</small></div><div class="fwrap"><input type="number" id="t-hdis" value="1" step="0.5" oninput="calcT()"><span>hrs</span></div></div>
+    <div class="frow"><div class="flbl">Horas de sesión<small>Tiempo real tatuando</small></div><div class="fwrap"><input type="number" id="t-hses" value="2" step="0.5" oninput="calcT()"><span>hrs</span></div></div>
+    <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:12px;border-bottom:1px solid var(--carbon)">
+      <span style="color:var(--muted)">Total horas (con mult. de estilo)</span>
+      <span id="t-hrstot" style="color:var(--gold);font-weight:600">3.0 hrs</span>
+    </div>
+    <div class="frow"><div class="flbl">Valor de tu hora</div><div class="fwrap"><input type="number" id="t-hval" value="350" oninput="calcT()"><span>$/hr</span></div></div>
+
+    <div class="slbl">Ahorros automáticos <span style="font-size:9px;color:var(--muted);text-transform:none;letter-spacing:0;margin-left:4px">(solo visible para ti · no aparece en cotización)</span></div>
+    <div class="tip" style="margin-top:0;margin-bottom:.75rem"><strong>Tip:</strong> Se separa automáticamente de cada venta. No sale de tu bolsillo — ya está incluido en el precio.</div>
+    <div class="frow"><div class="flbl">% fondo para estudio<small>Equipo, renta futura, mejoras</small></div><div class="fwrap"><input type="number" id="t-pahorro" value="10" min="0" max="50" oninput="calcT()"><span>%</span></div></div>
+    <div class="frow"><div class="flbl">% fondo para insumos<small>Para reponer agujas, tintas, higiene</small></div><div class="fwrap"><input type="number" id="t-pinsumos" value="8" min="0" max="50" oninput="calcT()"><span>%</span></div></div>
+
+    <div class="slbl">Precio</div>
+    <div class="frow"><div class="flbl">Margen de ganancia deseado</div><div class="fwrap"><input type="number" id="t-mg" value="50" oninput="calcT()"><span>%</span></div></div>
+    <div class="frow"><div class="flbl">Precio de venta<small>Se sugiere automáticamente · puedes ajustar</small></div><div class="fwrap"><input type="number" id="t-pv" value="1400" oninput="calcT()"><span>$MXN</span></div></div>
+  </div>
+  <div id="t-res"></div>
+  <div class="btn-row">
+    <button class="print-btn" onclick="openQuoteTattoo()">🖨️ Generar cotización</button>
+    <button class="receipt-btn" onclick="openReceiptTattoo()">✅ Recibo de entrega</button>
+  </div>
+</div>
+
+<!-- ═══ FLASH ═══ -->
+<div id="panel-flash" class="panel">
+  <div class="card">
+    <div class="card-title">⚡ Flash & diseños prediseñados</div>
+    <div class="card-sub">Precios fijos — blackwork / grabado</div>
+    <div class="slbl">Categorías de flash</div>
+    <div class="frow"><div class="flbl">Flash micro / linework<small>hasta 4 cm</small></div><div class="fwrap"><input type="number" id="f-micro" value="600" oninput="calcF()"><span>$MXN</span></div></div>
+    <div class="frow"><div class="flbl">Flash pequeño<small>4–8 cm, sombreado suave</small></div><div class="fwrap"><input type="number" id="f-small" value="900" oninput="calcF()"><span>$MXN</span></div></div>
+    <div class="frow"><div class="flbl">Flash mediano<small>8–14 cm, puntillismo / relleno</small></div><div class="fwrap"><input type="number" id="f-med" value="1400" oninput="calcF()"><span>$MXN</span></div></div>
+    <div class="frow"><div class="flbl">Flash grande<small>14–20 cm, elaborado</small></div><div class="fwrap"><input type="number" id="f-large" value="2200" oninput="calcF()"><span>$MXN</span></div></div>
+    <div class="slbl">Costo base</div>
+    <div class="frow"><div class="flbl">Insumos promedio por flash</div><div class="fwrap"><input type="number" id="f-insumos" value="200" oninput="calcF()"><span>$/pza</span></div></div>
+    <div class="frow"><div class="flbl">Tiempo promedio por flash</div><div class="fwrap"><input type="number" id="f-hrs" value="1.5" step="0.25" oninput="calcF()"><span>hrs</span></div></div>
+    <div class="frow"><div class="flbl">Valor de tu hora</div><div class="fwrap"><input type="number" id="f-hval" value="350" oninput="calcF()"><span>$/hr</span></div></div>
+
+    <div class="slbl">Datos para cotización / recibo</div>
+    <div class="frow"><div class="flbl">Flash seleccionado para cotizar</div><div class="fwrap">
+      <select id="f-sel" onchange="calcF()">
+        <option value="micro">Flash micro</option>
+        <option value="small">Flash pequeño</option>
+        <option value="med">Flash mediano</option>
+        <option value="large">Flash grande</option>
+      </select>
+    </div></div>
+    <div class="frow"><div class="flbl">Nombre del cliente</div><div class="fwrap" style="width:200px"><input type="text" id="f-cliente" placeholder="Cliente"></div></div>
+  </div>
+  <div id="f-res"></div>
+  <div class="btn-row">
+    <button class="print-btn" onclick="openQuoteFlash()">🖨️ Generar cotización</button>
+    <button class="receipt-btn" onclick="openReceiptFlash()">✅ Recibo de entrega</button>
+  </div>
+</div>
+
+<!-- ═══ ILUSTRACIÓN ═══ -->
+<div id="panel-ilustracion" class="panel">
+  <div class="card">
+    <div class="card-title">🎨 Ilustración digital / tradicional</div>
+    <div class="card-sub">Retratos, diseños para marcas, arte de uso personal o comercial</div>
+    <div class="slbl">Tipo de ilustración</div>
+    <div style="padding-bottom:.75rem">
+      <div class="comp-btns">
+        <button class="comp-btn active" onclick="setIlComp('sketch',this)">Sketch<small>boceto b/n</small></button>
+        <button class="comp-btn" onclick="setIlComp('lineart',this)">Lineart<small>línea limpia</small></button>
+        <button class="comp-btn" onclick="setIlComp('color',this)">Color plano<small>flat color</small></button>
+        <button class="comp-btn" onclick="setIlComp('full',this)">Full render<small>iluminación</small></button>
+      </div>
+    </div>
+    <div class="slbl">Detalles del encargo</div>
+    <div class="frow"><div class="flbl">Personajes / sujetos principales</div><div class="fwrap"><input type="number" id="il-personajes" value="1" min="1" oninput="calcIl()"><span>pzas</span></div></div>
+    <div class="frow"><div class="flbl">Fondo elaborado<small>0 = sin fondo · 1 = fondo completo</small></div><div class="fwrap"><input type="number" id="il-fondo" value="0" min="0" max="1" oninput="calcIl()"><span>0/1</span></div></div>
+    <div class="frow"><div class="flbl">Horas de trabajo estimadas</div><div class="fwrap"><input type="number" id="il-hrs" value="4" step="0.5" oninput="calcIl()"><span>hrs</span></div></div>
+    <div class="frow"><div class="flbl">Valor de tu hora</div><div class="fwrap"><input type="number" id="il-hval" value="280" oninput="calcIl()"><span>$/hr</span></div></div>
+    <div class="frow"><div class="flbl">Software / herramientas<small>Prorrateado por encargo</small></div><div class="fwrap"><input type="number" id="il-sw" value="30" oninput="calcIl()"><span>$/enc.</span></div></div>
+    <div class="frow"><div class="flbl">Licencia comercial<small>¿El cliente lo usa en su negocio? → 1</small></div><div class="fwrap"><input type="number" id="il-lic" value="0" min="0" max="1" oninput="calcIl()"><span>0/1</span></div></div>
+    <div class="slbl">Precio</div>
+    <div class="frow"><div class="flbl">Margen de ganancia deseado</div><div class="fwrap"><input type="number" id="il-mg" value="40" oninput="calcIl()"><span>%</span></div></div>
+    <div class="frow"><div class="flbl">Precio de venta</div><div class="fwrap"><input type="number" id="il-pv" value="1200" oninput="calcIl()"><span>$MXN</span></div></div>
+    <div class="slbl">Datos para cotización / recibo</div>
+    <div class="frow"><div class="flbl">Nombre del cliente</div><div class="fwrap" style="width:200px"><input type="text" id="il-cliente" placeholder="Cliente"></div></div>
+    <div class="frow"><div class="flbl">Descripción del encargo<small>Breve · para incluir en el documento</small></div><div class="fwrap" style="width:200px"><input type="text" id="il-desc" placeholder="ej. Retrato de mascota"></div></div>
+  </div>
+  <div id="il-res"></div>
+  <div class="btn-row">
+    <button class="print-btn" onclick="openQuoteIl()">🖨️ Generar cotización</button>
+    <button class="receipt-btn" onclick="openReceiptIl()">✅ Recibo de entrega</button>
+  </div>
+</div>
+
+
+<!-- ═══ COTIZADOR ═══ -->
+<div id="panel-cotizador" class="panel">
+  <div class="card">
+    <div class="card-title">📋 Cotizador de proyectos</div>
+    <div class="ev-form">
+      <div class="ev-field"><label>Cliente</label><input type="text" id="cot-cliente" placeholder="Nombre del cliente"></div>
+      <div class="ev-field"><label>Tipo de proyecto</label>
+        <select id="cot-tipo"><option>Tatuaje personalizado</option><option>Día de flash</option><option>Ilustración personal</option><option>Ilustración comercial</option><option>Arte para merch</option><option>Otro</option></select>
+      </div>
+      <div class="ev-field"><label>Fecha de entrega</label><input type="text" id="cot-fecha" placeholder="ej. 20 de julio 2025"></div>
+      <div class="ev-field"><label>Notas para el cliente</label><textarea id="cot-notas" placeholder="Condiciones especiales, referencias, etc."></textarea></div>
+    </div>
+    <div class="slbl">Ítems del proyecto</div>
+    <div style="overflow-x:auto">
+      <table class="ev-table">
+        <thead><tr><th>#</th><th style="min-width:180px">Servicio</th><th>Cant.</th><th>Precio unit.</th><th>Desc. %</th><th>Subtotal</th></tr></thead>
+        <tbody id="cot-body"></tbody>
+      </table>
+    </div>
+    <button class="btn-add" onclick="addCotRow()">+ Agregar ítem</button>
+    <div class="ev-totals" id="cot-totals"></div>
+  </div>
+  <div class="card">
+    <div class="card-title" style="font-size:1rem;">Guía de tarifas extra</div>
+    <div class="desc-guide">
+      <div class="dg-card"><div class="dg-range">Urgencia (-48h)</div><div class="dg-pct">+30%</div><div class="dg-note">Rush fee</div></div>
+      <div class="dg-card"><div class="dg-range">Uso comercial</div><div class="dg-pct">+50%</div><div class="dg-note">Licencia</div></div>
+      <div class="dg-card"><div class="dg-range">Revisión extra</div><div class="dg-pct">+15%</div><div class="dg-note">Cada una</div></div>
+      <div class="dg-card"><div class="dg-range">Ref. propia</div><div class="dg-pct">−10%</div><div class="dg-note">Desc. arte</div></div>
+    </div>
+    <div class="tip"><strong>Recuerda:</strong> Siempre pide anticipo antes de empezar — mínimo 30–50%. Tu tiempo y arte tienen valor. 🖤</div>
+  </div>
+  <div class="bank-card">
+    <div class="card-title" style="font-size:1rem;margin-bottom:.25rem">💳 Datos para pago</div>
+    <div class="card-sub" style="margin-bottom:1rem">Aparecerán al final de cada cotización y recibo</div>
+
+    <div class="slbl">Imagen (QR / captura de cuenta)</div>
+    <div class="bank-upload-area" id="bank-upload-area" onclick="document.getElementById('bank-img-input').click()">
+      <input type="file" id="bank-img-input" accept="image/*" onchange="bankImgLoad(event)" style="display:none">
+      <div id="bank-img-placeholder" style="color:var(--muted);font-size:12px">
+        <div style="font-size:1.5rem;margin-bottom:.4rem">📷</div>
+        Toca para subir imagen de tu QR o datos bancarios
+      </div>
+      <div id="bank-img-wrap" class="bank-img-wrap" style="display:none">
+        <img id="bank-img-preview" class="bank-img-preview">
+        <button class="bank-remove" onclick="bankImgRemove(event)">✕ Quitar</button>
+      </div>
+    </div>
+
+    <div class="slbl" style="margin-top:1.25rem">Datos escritos (opcional)</div>
+    <div class="bank-text-fields">
+      <div class="ev-field"><label>Banco</label><input type="text" id="bank-banco" placeholder="ej. BBVA, Mercado Pago"></div>
+      <div class="ev-field"><label>Nombre del titular</label><input type="text" id="bank-titular" placeholder="Nombre completo"></div>
+      <div class="ev-field"><label>CLABE / Número de cuenta</label><input type="text" id="bank-clabe" placeholder="18 dígitos CLABE"></div>
+      <div class="ev-field"><label>Alias / Concepto</label><input type="text" id="bank-alias" placeholder="ej. dragondejardin"></div>
+    </div>
+    <div class="tip" style="margin-top:1rem"><strong>Tip:</strong> Puedes llenar solo lo que uses — imagen, texto, o ambos. Lo que esté vacío no aparece en el PDF.</div>
+  </div>
+  <div class="btn-row">
+    <button class="print-btn" onclick="openQuoteCot()">🖨️ Generar cotización</button>
+    <button class="receipt-btn" onclick="openReceiptCot()">✅ Recibo de proyecto completo</button>
+  </div>
+</div>
+
+<!-- ═══ RESUMEN ═══ -->
+<div id="panel-resumen" class="panel">
+  <div class="sum-grid" id="sum-grid"></div>
+  <div class="card" style="margin-top:0">
+    <div class="card-title" style="font-size:1rem;">Resumen de precios de tu línea</div>
+    <table class="ptbl" id="sum-precios"></table>
+  </div>
+  <button class="print-btn" onclick="window.print()">🖨️ Imprimir / guardar PDF</button>
+</div>
+
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const v = id => parseFloat($(id)?.value) || 0;
+const sv = id => $(id)?.value || '';
+const fmt = n => '$' + Math.round(n).toLocaleString('es-MX');
+const pct = n => Math.round(n) + '%';
+const today = () => new Date().toLocaleDateString('es-MX',{year:'numeric',month:'long',day:'numeric'});
+const folio = () => 'COT-' + Date.now().toString().slice(-6);
+const folioR = () => 'REC-' + Date.now().toString().slice(-6);
+
+function show(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  $('panel-' + id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'resumen') buildResumen();
+}
+
+// ── Overlay ──────────────────────────────────────
+function openDoc(html, actions) {
+  $('doc-content').innerHTML = html;
+  $('doc-actions').innerHTML = actions;
+  $('doc-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeDoc() {
+  $('doc-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// ── Plantillas de documentos ─────────────────────
+
+// Cabecera cotización (oscura)
+function qHeader(folio, date) {
+  return `<div class="q-header">
+    <div><div class="q-brand">dragon<em>dejardin</em></div><div class="q-brand-sub">dragondejardin.tattoo · Blackwork · Grabado</div></div>
+    <div class="q-meta"><strong>Cotización</strong>${folio}<br>${date}</div>
+  </div>`;
+}
+// Cabecera recibo (verde)
+function rHeader(folio, date) {
+  return `<div class="q-header pagado">
+    <div>
+      <div class="q-brand">Tattoo & <em>Arte</em></div>
+      <div class="q-brand-sub">Blackwork · Grabado · Dotwork</div>
+      <div class="pagado-badge">✓ Pagado · Entregado</div>
+    </div>
+    <div class="q-meta"><strong>Recibo</strong>${folio}<br>${date}</div>
+  </div>`;
+}
+// Pie
+function qFooter(note, isRecibo) {
+  const cls = isRecibo ? 'verde' : '';
+  const lbl = isRecibo ? 'Firma de conformidad del cliente' : 'Firma del artista';
+  return `<div class="q-footer ${cls}">
+    <div class="q-footer-note">${note}</div>
+    <div class="q-footer-sign"><div class="qs-line"></div><div class="qs-lbl">${lbl}</div></div>
+  </div>`;
+}
+// Botones overlay
+const actCot  = `<button class="da-btn primary" onclick="window.print()">🖨️ Imprimir / PDF</button><button class="da-btn secondary" onclick="closeDoc()">✕ Cerrar</button>`;
+const actRec  = `<button class="da-btn success" onclick="window.print()">🖨️ Imprimir recibo</button><button class="da-btn secondary" onclick="closeDoc()">✕ Cerrar</button>`;
+
+// ═══ TATUAJE ═══
+let tStyle='lineas', tSize='micro';
+const SIZE_HRS={micro:.5,small:1,medium:2,large:3.5,xlarge:5,sleeve:8};
+const SIZE_NAMES={micro:'Micro (hasta 3 cm)',small:'Pequeño (3–8 cm)',medium:'Mediano (8–15 cm)',large:'Grande (15–25 cm)',xlarge:'Extra grande (25+ cm)',sleeve:'Manga / sesión completa'};
+const STYLE_MULT={lineas:1,puntillismo:1.35,combinado:1.15,minimalista:0.75};
+const STYLE_NAMES={lineas:'Líneas / grabado',puntillismo:'Puntillismo / dotwork',combinado:'Combinado (líneas + punto)',minimalista:'Minimalista / líneas finas'};
+
+function setStyle(s,btn){tStyle=s;$('style-grid').querySelectorAll('.sz-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');calcT()}
+function setSize(s,btn){tSize=s;$('size-grid').querySelectorAll('.sz-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');$('t-hses').value=SIZE_HRS[s];calcT()}
+
+function calcT(){
+  const agujas=v('t-agujas'),tinta=v('t-tinta'),higiene=v('t-higiene'),stencil=v('t-stencil'),after=v('t-after');
+  const hdis=v('t-hdis'),hses=v('t-hses'),hval=v('t-hval');
+  const mult=STYLE_MULT[tStyle];
+  const totalHrs=hdis+hses*mult;
+  $('t-hrstot').textContent=totalHrs.toFixed(1)+' hrs';
+  const costoInsumos=agujas+tinta+higiene+stencil+after;
+  const costoTiempo=totalHrs*hval;
+  const costo=costoInsumos+costoTiempo;
+  const mg=v('t-mg');
+  const pvSug=mg<100?costo/(1-mg/100):costo*2;
+  if(document.activeElement?.id!=='t-pv')$('t-pv').value=Math.round(pvSug);
+  const pv=v('t-pv');
+  const pahorro=v('t-pahorro'),pinsumos=v('t-pinsumos');
+  const ahorroEst=pv*pahorro/100,ahorroIns=pv*pinsumos/100;
+  const ganancia=pv-costo-ahorroEst-ahorroIns;
+  const mgR=pv>0?ganancia/pv*100:0;
+  const eBg=mgR>=40?'background:#EDF7F2;color:#4A8C5C;border:1px solid #A8D5B8':mgR>=20?'background:#FFF9E6;color:#8C7000;border:1px solid #F5D67A':'background:#FEF0F0;color:#8C1A1A;border:1px solid #F5ADAD';
+  const eTxt=mgR>=40?'✓ Margen saludable':mgR>=20?'↑ Ajusta el precio':'⚠ Margen bajo';
+  $('t-res').innerHTML=`
+  <div class="rgrid">
+    <div class="rcard costo"><div class="rlbl">Costo real</div><div class="rval">${fmt(costo)}</div><div class="rsub">Insumos + tiempo</div></div>
+    <div class="rcard gan"><div class="rlbl">Ganancia neta</div><div class="rval">${fmt(ganancia)}</div><div class="rsub">Margen real ${pct(mgR)}</div></div>
+    <div class="rcard pventa"><div class="rlbl">Precio de venta</div><div class="rval">${fmt(pv)}</div><div class="rsub"><span style="font-size:10px;padding:2px 8px;border-radius:99px;font-weight:600;${eBg}">${eTxt}</span></div></div>
+  </div>
+  <div class="rgrid4">
+    <div class="rcard ahorro"><div class="rlbl">Fondo estudio</div><div class="rval">${fmt(ahorroEst)}</div><div class="rsub">${pahorro}% por tatuaje</div></div>
+    <div class="rcard insumos-fondo"><div class="rlbl">Fondo insumos</div><div class="rval">${fmt(ahorroIns)}</div><div class="rsub">${pinsumos}% por tatuaje</div></div>
+  </div>
+  <div class="bk">
+    <div class="brow"><span class="bl">Insumos de sesión</span><span class="bv">${fmt(costoInsumos)}</span></div>
+    <div class="brow"><span class="bl">Tu tiempo (${totalHrs.toFixed(1)} hrs × ${fmt(hval)})</span><span class="bv">${fmt(costoTiempo)}</span></div>
+    <div class="brow"><span class="bl">Estilo — ${STYLE_NAMES[tStyle]}</span><span class="bv">×${mult}</span></div>
+    <div class="brow"><span class="bl">Tamaño — ${SIZE_NAMES[tSize]}</span><span class="bv">${hses} hr(s) sesión</span></div>
+    <div class="brow"><span class="bl">Fondo estudio (${pahorro}%)</span><span class="bv" style="color:#8BC4E8">${fmt(ahorroEst)}</span></div>
+    <div class="brow"><span class="bl">Fondo insumos (${pinsumos}%)</span><span class="bv" style="color:#D4A0D4">${fmt(ahorroIns)}</span></div>
+    <div class="brow btot"><span class="bl">Costo total</span><span class="bv">${fmt(costo)}</span></div>
+    <div class="brow bfinal"><span class="bl">Precio de venta</span><span class="bv">${fmt(pv)}</span></div>
+  </div>`;
+}
+
+function _tattooDocBody(pv, hdis, hses, mult, agujas, tinta, higiene, stencil, after, hval, anticipo50) {
+  return `
+    <div class="q-section">
+      <div class="q-stitle">Detalles del tatuaje</div>
+      <div class="q-box q-grid2">
+        <div class="q-field"><span class="ql">Estilo</span><span class="qv">${STYLE_NAMES[tStyle]}</span></div>
+        <div class="q-field"><span class="ql">Tamaño</span><span class="qv">${SIZE_NAMES[tSize]}</span></div>
+        <div class="q-field"><span class="ql">Diseño previo</span><span class="qv">${hdis} hr(s)</span></div>
+        <div class="q-field"><span class="ql">Sesión de tatuaje</span><span class="qv">${hses} hr(s)</span></div>
+        <div class="q-field"><span class="ql">Total horas trabajo</span><span class="qv">${(hdis+hses*mult).toFixed(1)} hrs</span></div>
+        <div class="q-field"><span class="ql">Aftercare incluido</span><span class="qv">✓ Sí</span></div>
+      </div>
+    </div>
+    <div class="q-section">
+      <div class="q-stitle">Desglose</div>
+      <table class="q-table">
+        <thead><tr><th>Concepto</th><th>Detalle</th><th class="q-val">Monto</th></tr></thead>
+        <tbody>
+          <tr><td class="q-cat" colspan="3">Insumos de sesión</td></tr>
+          <tr><td>Agujas / cartuchos</td><td>Por sesión</td><td class="q-val">${fmt(agujas)}</td></tr>
+          <tr><td>Tinta negra</td><td>Prorrateado</td><td class="q-val">${fmt(tinta)}</td></tr>
+          <tr><td>Higiene y protección</td><td>Guantes, film, vaselina</td><td class="q-val">${fmt(higiene)}</td></tr>
+          <tr><td>Stencil / transfer</td><td>Por pieza</td><td class="q-val">${fmt(stencil)}</td></tr>
+          <tr><td>Aftercare</td><td>Film + crema muestra</td><td class="q-val">${fmt(after)}</td></tr>
+          <tr><td class="q-cat" colspan="3">Tiempo profesional</td></tr>
+          <tr><td>Diseño y adaptación</td><td>${hdis} hr(s) × ${fmt(hval)}/hr</td><td class="q-val">${fmt(hdis*hval)}</td></tr>
+          <tr><td>Sesión de tatuaje</td><td>${hses} hrs × ×${mult} × ${fmt(hval)}/hr</td><td class="q-val">${fmt(hses*mult*hval)}</td></tr>
+          <tr class="q-tot"><td colspan="2"><strong>Total</strong></td><td class="q-val"><strong>${fmt(pv)}</strong></td></tr>
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function openQuoteTattoo(){
+  const agujas=v('t-agujas'),tinta=v('t-tinta'),higiene=v('t-higiene'),stencil=v('t-stencil'),after=v('t-after');
+  const hdis=v('t-hdis'),hses=v('t-hses'),hval=v('t-hval'),mult=STYLE_MULT[tStyle],pv=v('t-pv');
+  const f=folio(), d=today();
+  openDoc(
+    qHeader(f,d)+`<div class="q-body">`+
+    _tattooDocBody(pv,hdis,hses,mult,agujas,tinta,higiene,stencil,after,hval,pv*.5)+
+    `<div class="q-section">
+      <div class="q-anticipo"><span class="ql">Anticipo requerido para agendar (50%)</span><span class="qv">${fmt(pv*.5)}</span></div>
+      <div class="q-notas"><strong>Condiciones</strong>• El anticipo confirma cita y diseño. Sin anticipo no se agenda.<br>• Una revisión de diseño incluida antes de la sesión.<br>• Cambios de último momento pueden generar cargo adicional.<br>• Esta cotización tiene vigencia de 30 días.</div>
+    </div></div>`+
+    qFooter('Blackwork · Grabado · Dotwork<br>Cotización válida 30 días · '+d, false),
+    actCot
+  );
+}
+
+function openReceiptTattoo(){
+  const agujas=v('t-agujas'),tinta=v('t-tinta'),higiene=v('t-higiene'),stencil=v('t-stencil'),after=v('t-after');
+  const hdis=v('t-hdis'),hses=v('t-hses'),hval=v('t-hval'),mult=STYLE_MULT[tStyle],pv=v('t-pv');
+  const f=folioR(), d=today();
+  openDoc(
+    rHeader(f,d)+`<div class="q-body">`+
+    _tattooDocBody(pv,hdis,hses,mult,agujas,tinta,higiene,stencil,after,hval,pv*.5)+
+    `<div class="q-section">
+      <div class="q-anticipo pagado-box"><span class="ql">✓ Pago total recibido</span><span class="qv">${fmt(pv)}</span></div>
+      <div class="q-notas verde"><strong>Constancia de entrega</strong>• Tatuaje aplicado y entregado en la sesión indicada.<br>• Aftercare entregado. El cliente acepta conocer los cuidados.<br>• El artista no se hace responsable de reacciones por mal cuidado posterior.<br>• Gracias por tu confianza. 🖤</div>
+    </div></div>`+
+    qFooter('Blackwork · Grabado · Dotwork<br>Recibo emitido el '+d, true),
+    actRec
+  );
+}
+
+// ═══ FLASH ═══
+function calcF(){
+  const insumos=v('f-insumos'),hrs=v('f-hrs'),hval=v('f-hval');
+  const costo=insumos+hrs*hval;
+  const cats=[{k:'micro',n:'Flash micro / linework',pv:v('f-micro')},{k:'small',n:'Flash pequeño',pv:v('f-small')},{k:'med',n:'Flash mediano',pv:v('f-med')},{k:'large',n:'Flash grande',pv:v('f-large')}];
+  let html='';
+  cats.forEach(cat=>{
+    const gan=cat.pv-costo,mg=cat.pv>0?gan/cat.pv*100:0;
+    const cls=mg>=45?'green':mg>=25?'warn':'red';
+    html+=`<div class="card" style="margin-bottom:.75rem"><div style="display:flex;justify-content:space-between;align-items:center">
+      <span style="font-family:'Playfair Display',serif;font-size:1rem">${cat.n}</span>
+      <span style="font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--bone)">${fmt(cat.pv)}</span>
+    </div><div style="display:flex;gap:20px;margin-top:.5rem">
+      <span style="font-size:12px;color:var(--muted)">Costo: ${fmt(costo)}</span>
+      <span style="font-size:12px" class="${cls}">Ganancia: ${fmt(gan)} (${pct(mg)})</span>
+    </div></div>`;
+  });
+  $('f-res').innerHTML=`<div class="tip"><strong>Costo base:</strong> ${fmt(costo)} — ${hrs} hr(s) + insumos.</div><div style="margin-top:1rem">${html}</div>`;
+}
+
+function _flashPV(){const sel=$('f-sel').value;const map={micro:v('f-micro'),small:v('f-small'),med:v('f-med'),large:v('f-large')};return map[sel]||v('f-micro');}
+function _flashName(){const sel=$('f-sel').value;const map={micro:'Flash micro / linework',small:'Flash pequeño',med:'Flash mediano',large:'Flash grande'};return map[sel]||'Flash';}
+
+function _flashDocBody(pv, isRecibo){
+  const insumos=v('f-insumos'),hrs=v('f-hrs'),hval=v('f-hval'),costo=insumos+hrs*hval;
+  const cat=isRecibo?'verde':'';
+  return `
+  <div class="q-section">
+    <div class="q-stitle ${cat}">Detalles del flash</div>
+    <div class="q-box ${isRecibo?'verde':''} q-grid2">
+      <div class="q-field"><span class="ql">Tipo</span><span class="qv">${_flashName()}</span></div>
+      <div class="q-field"><span class="ql">Estilo</span><span class="qv">Blackwork / grabado</span></div>
+      <div class="q-field"><span class="ql">Tiempo de sesión</span><span class="qv">${hrs} hr(s)</span></div>
+      <div class="q-field"><span class="ql">Aftercare incluido</span><span class="qv">✓ Sí</span></div>
+    </div>
+  </div>
+  <div class="q-section">
+    <div class="q-stitle ${cat}">Desglose</div>
+    <table class="q-table">
+      <thead><tr><th>Concepto</th><th>Detalle</th><th class="q-val">Monto</th></tr></thead>
+      <tbody>
+        <tr><td class="q-cat ${cat}" colspan="3">Insumos y tiempo</td></tr>
+        <tr><td>Insumos de sesión</td><td>Agujas, tinta, higiene, aftercare</td><td class="q-val">${fmt(insumos)}</td></tr>
+        <tr><td>Tiempo profesional</td><td>${hrs} hr(s) × ${fmt(hval)}/hr</td><td class="q-val">${fmt(hrs*hval)}</td></tr>
+        <tr class="q-tot ${isRecibo?'verde':''}"><td colspan="2"><strong>Total</strong></td><td class="q-val"><strong>${fmt(pv)}</strong></td></tr>
+      </tbody>
+    </table>
+  </div>`;
+}
+
+function openQuoteFlash(){
+  const pv=_flashPV(), cliente=sv('f-cliente'), f=folio(), d=today();
+  openDoc(
+    qHeader(f,d)+`<div class="q-body">
+    ${cliente?`<div class="q-section"><div class="q-stitle">Cliente</div><div class="q-box"><div class="q-field"><span class="ql">Nombre</span><span class="qv">${cliente}</span></div></div></div>`:''}
+    `+_flashDocBody(pv,false)+
+    `<div class="q-section"><div class="q-anticipo"><span class="ql">Anticipo requerido (50%)</span><span class="qv">${fmt(pv*.5)}</span></div>
+    <div class="q-notas"><strong>Condiciones</strong>• Diseño flash prediseñado, sin modificaciones incluidas.<br>• Anticipo confirma la cita.<br>• Esta cotización tiene vigencia de 30 días.</div></div>
+    </div>`+bankBlock(false)+qFooter('Flash · Blackwork · '+d,false), actCot);
+}
+function openReceiptFlash(){
+  const pv=_flashPV(), cliente=sv('f-cliente'), f=folioR(), d=today();
+  openDoc(
+    rHeader(f,d)+`<div class="q-body">
+    ${cliente?`<div class="q-section"><div class="q-stitle verde">Cliente</div><div class="q-box verde"><div class="q-field"><span class="ql">Nombre</span><span class="qv">${cliente}</span></div></div></div>`:''}
+    `+_flashDocBody(pv,true)+
+    `<div class="q-section"><div class="q-anticipo pagado-box"><span class="ql">✓ Pago total recibido</span><span class="qv">${fmt(pv)}</span></div>
+    <div class="q-notas verde"><strong>Constancia de entrega</strong>• Flash aplicado y aftercare entregado.<br>• Gracias por tu preferencia. 🖤</div></div>
+    </div>`+bankBlock(true)+qFooter('Flash · Blackwork · '+d,true), actRec);
+}
+
+// ═══ ILUSTRACIÓN ═══
+let ilComp='sketch';
+const IL_HRS={sketch:1.5,lineart:2.5,color:4,full:7};
+const IL_MULT={sketch:1,lineart:1,color:1.1,full:1.2};
+const IL_NAME={sketch:'Sketch / boceto',lineart:'Lineart limpio',color:'Color plano',full:'Full render'};
+
+function setIlComp(c,btn){ilComp=c;document.querySelectorAll('#panel-ilustracion .comp-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');$('il-hrs').value=IL_HRS[c];calcIl()}
+function calcIl(){
+  const pers=v('il-personajes'),fondo=v('il-fondo'),hrs=v('il-hrs'),hval=v('il-hval'),sw=v('il-sw'),lic=v('il-lic');
+  const mult=IL_MULT[ilComp];
+  const costoT=hrs*hval*mult*(1+(pers-1)*.4);
+  const costoF=fondo?hval*1.5:0;
+  const costoBase=costoT+costoF+sw;
+  const costoLic=lic?costoBase*.5:0;
+  const costo=costoBase+costoLic;
+  const mg=v('il-mg');
+  const pvSug=mg<100?costo/(1-mg/100):costo*2;
+  if(document.activeElement?.id!=='il-pv')$('il-pv').value=Math.round(pvSug);
+  const pv=v('il-pv'),gan=pv-costo,mgR=pv>0?gan/pv*100:0;
+  $('il-res').innerHTML=`
+  <div class="rgrid">
+    <div class="rcard costo"><div class="rlbl">Costo real</div><div class="rval">${fmt(costo)}</div><div class="rsub">Tiempo + extras</div></div>
+    <div class="rcard gan"><div class="rlbl">Ganancia</div><div class="rval">${fmt(gan)}</div><div class="rsub">Margen ${pct(mgR)}</div></div>
+    <div class="rcard pventa"><div class="rlbl">Precio de venta</div><div class="rval">${fmt(pv)}</div><div class="rsub">${mgR>=40?'✓ Saludable':mgR>=20?'↑ Ajusta':'⚠ Bajo'}</div></div>
+  </div>
+  <div class="bk">
+    <div class="brow"><span class="bl">Tiempo (${(hrs*mult*(1+(pers-1)*.4)).toFixed(1)} hrs)</span><span class="bv">${fmt(costoT)}</span></div>
+    <div class="brow"><span class="bl">Fondo elaborado</span><span class="bv">${fondo?fmt(costoF):'—'}</span></div>
+    <div class="brow"><span class="bl">Software</span><span class="bv">${fmt(sw)}</span></div>
+    <div class="brow"><span class="bl">Licencia comercial</span><span class="bv">${lic?fmt(costoLic):'—'}</span></div>
+    <div class="brow btot"><span class="bl">Costo total</span><span class="bv">${fmt(costo)}</span></div>
+    <div class="brow bfinal"><span class="bl">Precio de venta</span><span class="bv">${fmt(pv)}</span></div>
+  </div>`;
+}
+
+function _ilDocBody(pv, isRecibo){
+  const pers=v('il-personajes'),fondo=v('il-fondo'),hrs=v('il-hrs'),hval=v('il-hval'),sw=v('il-sw'),lic=v('il-lic'),mult=IL_MULT[ilComp];
+  const desc=sv('il-desc');
+  const cat=isRecibo?'verde':'';
+  return `
+  <div class="q-section">
+    <div class="q-stitle ${cat}">Detalles del encargo</div>
+    <div class="q-box ${cat} q-grid2">
+      <div class="q-field"><span class="ql">Tipo</span><span class="qv">${IL_NAME[ilComp]}</span></div>
+      ${desc?`<div class="q-field"><span class="ql">Descripción</span><span class="qv">${desc}</span></div>`:''}
+      <div class="q-field"><span class="ql">Personajes</span><span class="qv">${pers}</span></div>
+      <div class="q-field"><span class="ql">Fondo elaborado</span><span class="qv">${fondo?'Sí':'No'}</span></div>
+      <div class="q-field"><span class="ql">Licencia comercial</span><span class="qv">${lic?'Sí — incluida':'No'}</span></div>
+      <div class="q-field"><span class="ql">Revisiones incluidas</span><span class="qv">2</span></div>
+    </div>
+  </div>
+  <div class="q-section">
+    <div class="q-stitle ${cat}">Desglose</div>
+    <table class="q-table">
+      <thead><tr><th>Concepto</th><th>Detalle</th><th class="q-val">Monto</th></tr></thead>
+      <tbody>
+        <tr><td class="q-cat ${cat}" colspan="3">Trabajo artístico</td></tr>
+        <tr><td>Ilustración</td><td>${(hrs*mult*(1+(pers-1)*.4)).toFixed(1)} hrs × ${fmt(hval)}/hr</td><td class="q-val">${fmt(hrs*hval*mult*(1+(pers-1)*.4))}</td></tr>
+        ${fondo?`<tr><td>Fondo elaborado</td><td>Adicional</td><td class="q-val">${fmt(hval*1.5)}</td></tr>`:''}
+        <tr><td>Software / herramientas</td><td>Prorrateado</td><td class="q-val">${fmt(sw)}</td></tr>
+        ${lic?`<tr><td>Licencia comercial</td><td>Uso en negocio del cliente</td><td class="q-val">${fmt((hrs*hval*mult*(1+(pers-1)*.4)+hval*1.5+sw)*.5)}</td></tr>`:''}
+        <tr class="q-tot ${cat}"><td colspan="2"><strong>Total</strong></td><td class="q-val"><strong>${fmt(pv)}</strong></td></tr>
+      </tbody>
+    </table>
+  </div>`;
+}
+
+function openQuoteIl(){
+  const pv=v('il-pv'), cliente=sv('il-cliente'), f=folio(), d=today();
+  openDoc(
+    qHeader(f,d)+`<div class="q-body">
+    ${cliente?`<div class="q-section"><div class="q-stitle">Cliente</div><div class="q-box"><div class="q-field"><span class="ql">Nombre</span><span class="qv">${cliente}</span></div></div></div>`:''}
+    `+_ilDocBody(pv,false)+
+    `<div class="q-section"><div class="q-anticipo"><span class="ql">Anticipo requerido (50%)</span><span class="qv">${fmt(pv*.5)}</span></div>
+    <div class="q-notas"><strong>Condiciones</strong>• Incluye 2 revisiones antes de entrega final.<br>• Revisiones adicionales con cargo del 15%.<br>• Los archivos finales se entregan una vez pagado el total.<br>• Esta cotización tiene vigencia de 30 días.</div></div>
+    </div>`+bankBlock(false)+qFooter('Ilustración · Arte Digital · '+d,false), actCot);
+}
+function openReceiptIl(){
+  const pv=v('il-pv'), cliente=sv('il-cliente'), f=folioR(), d=today();
+  openDoc(
+    rHeader(f,d)+`<div class="q-body">
+    ${cliente?`<div class="q-section"><div class="q-stitle verde">Cliente</div><div class="q-box verde"><div class="q-field"><span class="ql">Nombre</span><span class="qv">${cliente}</span></div></div></div>`:''}
+    `+_ilDocBody(pv,true)+
+    `<div class="q-section"><div class="q-anticipo pagado-box"><span class="ql">✓ Pago total recibido</span><span class="qv">${fmt(pv)}</span></div>
+    <div class="q-notas verde"><strong>Constancia de entrega</strong>• Archivos finales entregados al cliente.<br>• El artista conserva los derechos morales de la obra.<br>• Uso conforme a la licencia acordada.<br>• Gracias por tu preferencia. 🖤</div></div>
+    </div>`+bankBlock(true)+qFooter('Ilustración · Arte Digital · '+d,true), actRec);
+}
+
+
+// ═══ COTIZADOR ═══
+let cotRows=0;
+const SERVICIOS_COT=['Tatuaje personalizado','Flash micro','Flash pequeño','Flash mediano','Flash grande','Sketch / boceto','Lineart','Ilustración color','Full render','Print A4','Licencia comercial','Rush fee (+30%)','Revisión extra','Otro'];
+const PRECIOS_COT=[1400,600,900,1400,2200,400,700,1200,2000,250,600,0,200,0];
+
+function addCotRow(){
+  cotRows++;
+  const tr=document.createElement('tr');
+  const opts=SERVICIOS_COT.map((s,i)=>`<option value="${PRECIOS_COT[i]}">${s}</option>`).join('');
+  tr.innerHTML=`
+    <td style="color:var(--muted);font-size:11px">${cotRows}</td>
+    <td><select onchange="cotSel(this,${cotRows})">${opts}</select></td>
+    <td><input type="number" id="cot-qty-${cotRows}" value="1" min="1" oninput="calcCot()"></td>
+    <td><input type="number" id="cot-pu-${cotRows}" value="${PRECIOS_COT[0]}" oninput="calcCot()"></td>
+    <td><input type="number" id="cot-dc-${cotRows}" value="0" min="0" max="100" oninput="calcCot()"></td>
+    <td id="cot-sub-${cotRows}" style="font-weight:500;color:var(--gold)">—</td>`;
+  $('cot-body').appendChild(tr);
+  calcCot();
+}
+function cotSel(sel,n){$('cot-pu-'+n).value=sel.value;calcCot()}
+function calcCot(){
+  let total=0, rows=[];
+  for(let i=1;i<=cotRows;i++){
+    const qty=parseFloat($('cot-qty-'+i)?.value)||0;
+    const pu=parseFloat($('cot-pu-'+i)?.value)||0;
+    const dc=parseFloat($('cot-dc-'+i)?.value)||0;
+    const sub=qty*pu*(1-dc/100);
+    const cel=$('cot-sub-'+i);
+    if(cel)cel.textContent=fmt(sub);
+    const selEl=document.querySelector(`#cot-body tr:nth-child(${i}) select`);
+    rows.push({nombre:selEl?selEl.options[selEl.selectedIndex].text:'Servicio',qty,pu,dc,sub});
+    total+=sub;
+  }
+  $('cot-totals').innerHTML=`
+    <div class="ev-tot-row"><span class="lbl">Subtotal</span><span class="val">${fmt(total)}</span></div>
+    <div class="ev-tot-row"><span class="lbl">Anticipo sugerido (40%)</span><span class="val">${fmt(total*.4)}</span></div>
+    <div class="ev-tot-row final"><span class="lbl">Total del proyecto</span><span class="val">${fmt(total)}</span></div>`;
+  return {total, rows};
+}
+
+function _cotDocBody(rows, total, isRecibo){
+  const notas=sv('cot-notas'), tipo=sv('cot-tipo'), fecha=sv('cot-fecha');
+  const cat=isRecibo?'verde':'';
+  const filas=rows.map(r=>`<tr>
+    <td>${r.nombre}</td>
+    <td style="text-align:center">${r.qty}</td>
+    <td>${fmt(r.pu)}</td>
+    <td style="text-align:center">${r.dc>0?r.dc+'%':'—'}</td>
+    <td class="q-val">${fmt(r.sub)}</td>
+  </tr>`).join('');
+  return `
+  <div class="q-section">
+    <div class="q-stitle ${cat}">Datos del proyecto</div>
+    <div class="q-box ${cat} q-grid2">
+      <div class="q-field"><span class="ql">Tipo</span><span class="qv">${tipo}</span></div>
+      ${fecha?`<div class="q-field"><span class="ql">Fecha acordada</span><span class="qv">${fecha}</span></div>`:''}
+    </div>
+  </div>
+  <div class="q-section">
+    <div class="q-stitle ${cat}">Ítems del proyecto</div>
+    <table class="q-table">
+      <thead><tr><th>Concepto</th><th style="text-align:center">Cant.</th><th>P. Unit.</th><th style="text-align:center">Desc.</th><th class="q-val">Subtotal</th></tr></thead>
+      <tbody>
+        <tr><td class="q-cat ${cat}" colspan="5">Servicios</td></tr>
+        ${filas}
+        <tr class="q-tot ${cat}"><td colspan="4"><strong>Total del proyecto</strong></td><td class="q-val"><strong>${fmt(total)}</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+  ${notas?`<div class="q-section"><div class="q-notas ${cat}"><strong>Notas</strong>${notas}</div></div>`:''}`;
+}
+
+function openQuoteCot(){
+  const {total,rows}=calcCot();
+  const cliente=sv('cot-cliente'), f=folio(), d=today();
+  openDoc(
+    qHeader(f,d)+`<div class="q-body">
+    ${cliente?`<div class="q-section"><div class="q-stitle">Cliente</div><div class="q-box"><div class="q-field"><span class="ql">Nombre</span><span class="qv">${cliente}</span></div></div></div>`:''}
+    `+_cotDocBody(rows,total,false)+
+    `<div class="q-section"><div class="q-anticipo"><span class="ql">Anticipo requerido (50%)</span><span class="qv">${fmt(total*.5)}</span></div>
+    <div class="q-notas"><strong>Condiciones</strong>• Anticipo confirma inicio del proyecto.<br>• Los archivos / obra se entregan con el pago total.<br>• Esta cotización tiene vigencia de 30 días.</div></div>
+    </div>`+bankBlock(false)+qFooter('Cotización · '+d,false), actCot);
+}
+function openReceiptCot(){
+  const {total,rows}=calcCot();
+  const cliente=sv('cot-cliente'), f=folioR(), d=today();
+  openDoc(
+    rHeader(f,d)+`<div class="q-body">
+    ${cliente?`<div class="q-section"><div class="q-stitle verde">Cliente</div><div class="q-box verde"><div class="q-field"><span class="ql">Nombre</span><span class="qv">${cliente}</span></div></div></div>`:''}
+    `+_cotDocBody(rows,total,true)+
+    `<div class="q-section"><div class="q-anticipo pagado-box"><span class="ql">✓ Pago total recibido</span><span class="qv">${fmt(total)}</span></div>
+    <div class="q-notas verde"><strong>Constancia de entrega</strong>• Proyecto completado y entregado al cliente.<br>• El artista conserva los derechos morales de las obras.<br>• Gracias por tu preferencia y confianza. 🖤</div></div>
+    </div>`+bankBlock(true)+qFooter('Proyecto completado · '+d,true), actRec);
+}
+
+// ═══ RESUMEN ═══
+function buildResumen(){
+  const mult=STYLE_MULT[tStyle];
+  const cT=v('t-agujas')+v('t-tinta')+v('t-higiene')+v('t-stencil')+v('t-after')+(v('t-hdis')+v('t-hses')*mult)*v('t-hval');
+  const cF=v('f-insumos')+v('f-hrs')*v('f-hval');
+  const im=IL_MULT[ilComp];
+  const cIl=v('il-hrs')*v('il-hval')*im*(1+(v('il-personajes')-1)*.4)+(v('il-fondo')?v('il-hval')*1.5:0)+v('il-sw')+(v('il-lic')?(v('il-hrs')*v('il-hval')*.5):0);
+  const products=[
+    {nombre:'Tatuaje ('+SIZE_NAMES[tSize]+')',costo:cT,pv:v('t-pv')},
+    {nombre:'Flash micro',costo:cF,pv:v('f-micro')},{nombre:'Flash pequeño',costo:cF,pv:v('f-small')},
+    {nombre:'Flash mediano',costo:cF,pv:v('f-med')},{nombre:'Flash grande',costo:cF,pv:v('f-large')},
+    {nombre:'Ilustración ('+IL_NAME[ilComp]+')',costo:cIl,pv:v('il-pv')},
+  ];
+  const avgMg=products.reduce((a,p)=>a+(p.pv>0?(p.pv-p.costo)/p.pv*100:0),0)/products.length;
+  const totalGan=products.reduce((a,p)=>a+Math.max(p.pv-p.costo,0),0);
+  $('sum-grid').innerHTML=`
+    <div class="card" style="margin:0">
+      <div style="font-size:9px;text-transform:uppercase;letter-spacing:.18em;color:var(--muted);margin-bottom:.85rem">Margen promedio de tu línea</div>
+      <div style="font-family:'Playfair Display',serif;font-size:3rem;font-weight:700;color:${avgMg>=40?'#6ABF87':'var(--gold)'}">${pct(avgMg)}</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:.4rem">Meta recomendada: 40–55%</div>
+    </div>
+    <div class="card" style="margin:0">
+      <div style="font-size:9px;text-transform:uppercase;letter-spacing:.18em;color:var(--muted);margin-bottom:.85rem">Ganancia si vendes 1 de cada</div>
+      <div style="font-family:'Playfair Display',serif;font-size:3rem;font-weight:700;color:#6ABF87">${fmt(totalGan)}</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:.4rem">Suma de ganancias por servicio</div>
+    </div>`;
+  $('sum-precios').innerHTML=`
+    <thead><tr><th>Servicio</th><th>Costo est.</th><th>Precio venta</th><th>Ganancia</th><th>Margen</th></tr></thead>
+    <tbody>${products.map(p=>{
+      const gan=p.pv-p.costo,mg=p.pv>0?gan/p.pv*100:0;
+      return `<tr><td>${p.nombre}</td><td style="color:var(--muted)">${fmt(p.costo)}</td><td style="font-weight:600;color:var(--bone)">${fmt(p.pv)}</td><td class="${gan>=0?'green':'red'}">${fmt(gan)}</td><td class="${mg>=40?'green':mg>=20?'warn':'red'}">${pct(mg)}</td></tr>`;
+    }).join('')}</tbody>`;
+}
+
+
+// ═══ DATOS BANCARIOS ═══
+let bankImgData = null;
+function bankImgLoad(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    bankImgData = ev.target.result;
+    $('bank-img-preview').src = bankImgData;
+    $('bank-img-placeholder').style.display = 'none';
+    $('bank-img-wrap').style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+}
+function bankImgRemove(e) {
+  e.stopPropagation();
+  bankImgData = null;
+  $('bank-img-preview').src = '';
+  $('bank-img-input').value = '';
+  $('bank-img-placeholder').style.display = 'block';
+  $('bank-img-wrap').style.display = 'none';
+}
+function bankBlock(isRecibo) {
+  const banco   = sv('bank-banco');
+  const titular = sv('bank-titular');
+  const clabe   = sv('bank-clabe');
+  const alias   = sv('bank-alias');
+  const hasText = banco || titular || clabe || alias;
+  if (!bankImgData && !hasText) return '';
+  const cat = isRecibo ? 'verde' : '';
+  let fields = '';
+  if (banco)   fields += `<div class="q-field"><span class="ql">Banco</span><span class="qv">${banco}</span></div>`;
+  if (titular) fields += `<div class="q-field"><span class="ql">Titular</span><span class="qv">${titular}</span></div>`;
+  if (clabe)   fields += `<div class="q-field"><span class="ql">CLABE / Cuenta</span><span class="qv">${clabe}</span></div>`;
+  if (alias)   fields += `<div class="q-field"><span class="ql">Alias</span><span class="qv">${alias}</span></div>`;
+  return `<div class="q-section">
+    <div class="q-bank ${cat}">
+      <div class="q-bank-title ${cat}">💳 Datos para transferencia</div>
+      ${hasText ? `<div class="q-grid2">${fields}</div>` : ''}
+      ${bankImgData ? `<img src="${bankImgData}" class="q-bank-img" alt="Datos bancarios">` : ''}
+    </div>
+  </div>`;
+}
+
+// ═══ INIT ═══
+calcT(); calcF(); calcIl();
+addCotRow(); addCotRow();
+</script>
+</body>
+</html>
